@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente Personal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid #2a2a4a;
+            flex-shrink: 0;
+        }
+        .header .avatar {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #6c63ff, #e040fb);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .header .info h1 { font-size: 18px; font-weight: 600; color: #fff; }
+        .header .info p  { font-size: 12px; color: #8888aa; margin-top: 2px; }
+
+        /* Botones rápidos */
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            padding: 14px 24px;
+            overflow-x: auto;
+            flex-shrink: 0;
+            background: #12121f;
+            border-bottom: 1px solid #1e1e35;
+        }
+        .quick-btn {
+            background: #1e1e35;
+            border: 1px solid #2d2d50;
+            color: #c0c0da;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: all .2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .quick-btn:hover {
+            background: #6c63ff;
+            color: #fff;
+            border-color: #6c63ff;
+            transform: translateY(-1px);
+        }
+
+        /* Chat */
+        .chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .chat::-webkit-scrollbar { width: 6px; }
+        .chat::-webkit-scrollbar-track { background: transparent; }
+        .chat::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 3px; }
+
+        .msg {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: fadeIn .25s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #6c63ff, #5a52d5);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .msg.bot {
+            align-self: flex-start;
+            background: #1e1e35;
+            color: #d0d0ea;
+            border-bottom-left-radius: 4px;
+        }
+        .msg.bot.comando { border-left: 3px solid #00e676; }
+        .msg.bot.ia      { border-left: 3px solid #40c4ff; }
+        .msg.bot.error    { border-left: 3px solid #ff5252; }
+
+        .typing {
+            align-self: flex-start;
+            padding: 12px 20px;
+            background: #1e1e35;
+            border-radius: 16px;
+            display: none;
+        }
+        .typing span {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: #6c63ff;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce .6s infinite alternate;
+        }
+        .typing span:nth-child(2) { animation-delay: .15s; }
+        .typing span:nth-child(3) { animation-delay: .3s; }
+        @keyframes bounce { to { transform: translateY(-6px); opacity: .4; } }
+
+        /* Input */
+        .input-area {
+            padding: 16px 24px;
+            background: #12121f;
+            border-top: 1px solid #1e1e35;
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .input-area input {
+            flex: 1;
+            background: #1e1e35;
+            border: 1px solid #2d2d50;
+            color: #e0e0e0;
+            padding: 12px 18px;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .input-area input::placeholder { color: #555570; }
+        .input-area input:focus { border-color: #6c63ff; }
+        .input-area button {
+            background: linear-gradient(135deg, #6c63ff, #e040fb);
+            border: none;
+            color: #fff;
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: transform .15s, opacity .15s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .input-area button:hover { transform: scale(1.08); }
+        .input-area button:disabled { opacity: .5; cursor: default; transform: none; }
+
+        /* Welcome */
+        .welcome {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6668aa;
+        }
+        .welcome h2 { font-size: 22px; color: #9090cc; margin-bottom: 8px; }
+        .welcome p { font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="avatar">🤖</div>
+    <div class="info">
+        <h1>Asistente Personal</h1>
+        <p>En línea — escribe un comando o hazme una pregunta</p>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <button class="quick-btn" onclick="enviar('abrir calculadora')">🧮 Calculadora</button>
+    <button class="quick-btn" onclick="enviar('abrir navegador')">🌐 Navegador</button>
+    <button class="quick-btn" onclick="enviar('abrir bloc de notas')">📝 Bloc de notas</button>
+    <button class="quick-btn" onclick="enviar('abrir explorador')">📁 Explorador</button>
+    <button class="quick-btn" onclick="enviar('abrir paint')">🎨 Paint</button>
+    <button class="quick-btn" onclick="enviar('abrir terminal')">💻 Terminal</button>
+    <button class="quick-btn" onclick="enviar('abrir configuracion')">⚙️ Configuración</button>
+    <button class="quick-btn" onclick="enviar('abrir administrador de tareas')">📊 Tareas</button>
+</div>
+
+<div class="chat" id="chat">
+    <div class="welcome">
+        <h2>¡Hola! Soy tu asistente personal</h2>
+        <p>Escribe <strong>"abrir calculadora"</strong>, <strong>"abrir navegador"</strong>, o hazme cualquier pregunta.</p>
+    </div>
+</div>
+
+<div class="typing" id="typing">
+    <span></span><span></span><span></span>
+</div>
+
+<div class="input-area">
+    <input type="text" id="input" placeholder="Escribe un comando o una pregunta..."
+           autocomplete="off" autofocus>
+    <button id="sendBtn" onclick="enviarDesdeInput()">➤</button>
+</div>
+
+<script>
+    const chat   = document.getElementById('chat');
+    const input  = document.getElementById('input');
+    const typing = document.getElementById('typing');
+    const sendBtn = document.getElementById('sendBtn');
+
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !sendBtn.disabled) enviarDesdeInput();
+    });
+
+    function enviarDesdeInput() {
+        const texto = input.value.trim();
+        if (!texto) return;
+        input.value = '';
+        enviar(texto);
+    }
+
+    async function enviar(texto) {
+        agregarMensaje(texto, 'user');
+        sendBtn.disabled = true;
+        typing.style.display = 'block';
+        chat.appendChild(typing);
+        chat.scrollTop = chat.scrollHeight;
+
+        try {
+            const res = await fetch('/comando', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({mensaje: texto})
+            });
+            const data = await res.json();
+            typing.style.display = 'none';
+            agregarMensaje(data.respuesta, 'bot', data.tipo);
+        } catch {
+            typing.style.display = 'none';
+            agregarMensaje('Error de conexión con el servidor.', 'bot', 'error');
+        }
+        sendBtn.disabled = false;
+        input.focus();
+    }
+
+    function agregarMensaje(texto, rol, tipo) {
+        // Quitar bienvenida al primer mensaje
+        const welcome = chat.querySelector('.welcome');
+        if (welcome) welcome.remove();
+
+        const div = document.createElement('div');
+        div.className = `msg ${rol}` + (tipo ? ` ${tipo}` : '');
+        div.textContent = texto;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
